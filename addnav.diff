@@ -1,0 +1,23 @@
+*** Begin Patch
+*** Update File: index.html
+@@
+-          <nav class="hidden md:flex items-center gap-6 text-sm">
++          <nav class="hidden md:flex items-center gap-6 text-sm">
+             <a href="#accueil" class="hover:text-brand transition">Accueil</a>
+             <a href="#apropos" class="hover:text-brand transition">À propos</a>
+             <a href="#competences" class="hover:text-brand transition">Compétences</a>
+             <a href="#projets" class="hover:text-brand transition">Projets</a>
+             <a href="#contact" class="hover:text-brand transition">Contact</a>
++            <a href="mini-jeux.html" class="hover:text-brand transition">Mini-jeux</a>
+           </nav>
+@@
+-          <nav class="flex flex-col gap-2 pt-3 text-sm">
++          <nav class="flex flex-col gap-2 pt-3 text-sm">
+             <a href="#accueil" class="px-2 py-2 rounded hover:bg-ink-800/60">Accueil</a>
+             <a href="#apropos" class="px-2 py-2 rounded hover:bg-ink-800/60">À propos</a>
+             <a href="#competences" class="px-2 py-2 rounded hover:bg-ink-800/60">Compétences</a>
+             <a href="#projets" class="px-2 py-2 rounded hover:bg-ink-800/60">Projets</a>
+             <a href="#contact" class="px-2 py-2 rounded hover:bg-ink-800/60">Contact</a>
++            <a href="mini-jeux.html" class="px-2 py-2 rounded hover:bg-ink-800/60">Mini-jeux</a>
+           </nav>
+*** End Patch

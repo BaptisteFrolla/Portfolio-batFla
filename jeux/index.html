@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini‑jeux — Baptiste Frolla</title>
+    <meta name="description" content="Hub des mini‑jeux: Tic‑Tac‑Toe, Memory, Snake, Solitaire." />
+    <meta name="theme-color" content="#0f172a" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode:'class', theme:{ extend:{ colors:{
+        ink:{50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1f2937',900:'#0f172a',950:'#0b1220'},
+        brand:{DEFAULT:'#38bdf8',600:'#0ea5e9'} } } } };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      html{ font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, sans-serif }
+      .reveal{ opacity:0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease }
+      .reveal.show{ opacity:1; transform: none }
+      @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1 !important; transform:none !important } }
+    </style>
+  </head>
+  <body class="antialiased bg-ink-100 text-ink-900 dark:bg-gradient-to-b dark:from-ink-950 dark:via-ink-900 dark:to-ink-950 dark:text-ink-100">
+    <header class="sticky top-0 z-40 backdrop-blur bg-ink-100/80 border-b border-ink-300 dark:bg-ink-950/70 dark:border-ink-800">
+      <div class="max-w-7xl mx-auto px-4 md:px-6">
+        <div class="h-16 flex items-center justify-between">
+          <a href="../index.html#accueil" class="font-semibold tracking-tight text-ink-900 dark:text-white">Baptiste Frolla</a>
+          <nav class="hidden md:flex items-center gap-6 text-sm">
+            <a href="../index.html#projets" class="hover:text-brand transition">Projets</a>
+            <a href="../index.html#contact" class="hover:text-brand transition">Contact</a>
+          </nav>
+          <div class="flex items-center gap-2">
+            <button id="themeToggle" class="p-2 rounded-lg border border-ink-300 dark:border-ink-800/80 hover:border-brand transition" aria-label="Basculer le thème">
+              <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.8 1.42-1.42zm10.48 0l1.79-1.8 1.41 1.41-1.8 1.79-1.4-1.4zM12 4h0V1h0v3zM4 12H1v0h3v0zm19 0h-3v0h3v0zM6.76 19.16l-1.42 1.42-1.79-1.8 1.41-1.41 1.8 1.79zM20.24 19.16l-1.8-1.79 1.41-1.41 1.79 1.8-1.4 1.4zM12 23v-3h0v3h0zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+              <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13a9 9 0 11-10.63-10.6 7 7 0 1010.63 10.6z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="py-20 md:py-28">
+        <div class="max-w-7xl mx-auto px-4 md:px-6">
+          <h1 class="text-3xl md:text-4xl font-extrabold text-ink-900 dark:text-white">Mini‑jeux</h1>
+          <p class="mt-2 text-ink-600 dark:text-ink-300">Choisissez un jeu et jouez en plein écran.</p>
+          <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <a href="tictactoe.html" class="reveal block p-5 rounded-2xl border border-ink-300 dark:border-ink-800 bg-ink-50 dark:bg-ink-950/60 hover:border-brand transition">
+              <h2 class="font-semibold text-ink-900 dark:text-white">Tic‑Tac‑Toe</h2>
+              <p class="mt-1 text-sm text-ink-600 dark:text-ink-300">Jouez contre l’IA imbattable.</p>
+            </a>
+            <a href="memory.html" class="reveal block p-5 rounded-2xl border border-ink-300 dark:border-ink-800 bg-ink-50 dark:bg-ink-950/60 hover:border-brand transition">
+              <h2 class="font-semibold text-ink-900 dark:text-white">Memory</h2>
+              <p class="mt-1 text-sm text-ink-600 dark:text-ink-300">4×4, 8 paires à retrouver.</p>
+            </a>
+            <a href="snake.html" class="reveal block p-5 rounded-2xl border border-ink-300 dark:border-ink-800 bg-ink-50 dark:bg-ink-950/60 hover:border-brand transition">
+              <h2 class="font-semibold text-ink-900 dark:text-white">Snake</h2>
+              <p class="mt-1 text-sm text-ink-600 dark:text-ink-300">Classique, score et reset.</p>
+            </a>
+            <a href="solitaire.html" class="reveal block p-5 rounded-2xl border border-ink-300 dark:border-ink-800 bg-ink-50 dark:bg-ink-950/60 hover:border-brand transition">
+              <h2 class="font-semibold text-ink-900 dark:text-white">Solitaire (Klondike)</h2>
+              <p class="mt-1 text-sm text-ink-600 dark:text-ink-300">Pioche 1, fondations, autos.</p>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="py-8 border-t border-ink-300 dark:border-ink-800">
+      <div class="max-w-7xl mx-auto px-4 md:px-6 text-center text-ink-500 dark:text-ink-400">
+        © <span id="year"></span> Baptiste Frolla — Mini‑jeux
+      </div>
+    </footer>
+
+    <script>
+      // Thème
+      const root = document.documentElement;
+      function setTheme(mode){ if(mode==='dark'){root.classList.add('dark');} else {root.classList.remove('dark');} localStorage.setItem('theme',mode); document.getElementById('iconSun')?.classList.toggle('hidden', mode!=='light'); document.getElementById('iconMoon')?.classList.toggle('hidden', mode!=='dark'); }
+      (function(){ const saved=localStorage.getItem('theme'); const prefersDark=matchMedia('(prefers-color-scheme: dark)').matches; setTheme(saved ?? (prefersDark?'dark':'light')); })();
+      document.getElementById('themeToggle').addEventListener('click',()=>{ const isDark=root.classList.contains('dark'); setTheme(isDark?'light':'dark'); });
+
+      // Fade-in
+      const revObserver = new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show'); }),{threshold:.15});
+      document.querySelectorAll('.reveal').forEach(el=>revObserver.observe(el));
+
+      // Year
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>

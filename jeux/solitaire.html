@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Solitaire - Klondike</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{ink:{50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1f2937',900:'#0f172a',950:'#0b1220'},brand:{DEFAULT:'#38bdf8',600:'#0ea5e9'}}}}}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+      html{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,sans-serif}
+      .col{ position:relative; min-height:160px }
+      .card{ position:absolute; width:96px; height:136px; border-radius:12px; border:1px solid; left:0; right:0; margin:0 auto; background: var(--card-bg, #ffffff); color: var(--card-fg, #0f172a); display:flex; align-items:center; justify-content:center; font-weight:700; box-shadow: 0 2px 8px rgba(0,0,0,.25) }
+      /* Face-down: solid base + pattern overlay to avoid transparency bleed */
+      .down{ background-color:#f1f5f9; background-image: repeating-linear-gradient(45deg, rgba(56,189,248,.35) 0 8px, rgba(14,165,233,.35) 8px 16px); color:transparent }
+      .dark .down{ background-color:#1f2937; background-image: repeating-linear-gradient(45deg, rgba(56,189,248,.45) 0 8px, rgba(14,165,233,.45) 8px 16px); }
+      .slot{ width:96px; height:136px; border-radius:12px; border:1px dashed; background: transparent }
+      .sel{ outline:2px solid #38bdf8 }
+    </style>
+  </head>
+  <body class="antialiased min-h-screen bg-ink-100 text-ink-900 dark:bg-ink-950 dark:text-ink-100">
+    <header class="sticky top-0 z-40 backdrop-blur bg-ink-100/80 border-b border-ink-300 dark:bg-ink-950/70 dark:border-ink-800">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between">
+        <a href="index.html" class="text-sm text-ink-600 dark:text-ink-300 hover:text-brand">&larr; Tous les jeux</a>
+        <div class="flex items-center gap-3">
+          <label class="text-sm flex items-center gap-2"><input id="draw3" type="checkbox" class="accent-sky-500">Pioche 3</label>
+          <button id="auto" class="px-2 py-1 rounded border border-ink-300 dark:border-ink-800">Auto</button>
+          <button id="deal" class="px-3 py-1.5 rounded-lg border border-ink-300 dark:border-ink-800 hover:border-brand">Nouvelle partie</button>
+          <button id="undo" class="px-3 py-1.5 rounded-lg border border-ink-300 dark:border-ink-800 hover:border-brand">Annuler</button>
+          <button id="themeToggle" class="p-2 rounded-lg border border-ink-300 dark:border-ink-800/80 hover:border-brand" aria-label="Thème">
+            <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.8 1.42-1.42zm10.48 0l1.79-1.8 1.41 1.41-1.8 1.79-1.4-1.4zM12 4h0V1h0v3zM4 12H1v0h3v0zm19 0h-3v0h3v0zM6.76 19.16l-1.42 1.42-1.79-1.8 1.41-1.41 1.8 1.79zM20.24 19.16l-1.8-1.79 1.41-1.41 1.79 1.8-1.4 1.4zM12 23v-3h0v3h0zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+            <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13a9 9 0 11-10.63-10.6 7 7 0 1010.63 10.6z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10">
+      <div class="grid grid-cols-1 gap-6">
+        <div class="flex items-start justify-between gap-6">
+          <div class="flex items-center gap-3">
+            <div id="stock" class="slot border-ink-300 dark:border-ink-800 flex items-center justify-center cursor-pointer">Pioche</div>
+            <div id="waste" class="slot border-ink-300 dark:border-ink-800 flex items-center justify-center">Défausse</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="fS" class="slot border-ink-300 dark:border-ink-800 flex items-center justify-center">&spades;</div>
+            <div id="fH" class="slot border-ink-300 dark:border-ink-800 flex items-center justify-center">&hearts;</div>
+            <div id="fD" class="slot border-ink-300 dark:border-ink-800 flex items-center justify-center">&diams;</div>
+            <div id="fC" class="slot border-ink-300 dark:border-ink-800 flex items-center justify-center">&clubs;</div>
+          </div>
+        </div>
+
+        <div id="tableau" class="grid grid-cols-1 md:grid-cols-7 gap-3 md:gap-4"></div>
+      </div>
+    </main>
+
+    <script>
+      // Theme basics kept via Tailwind dark mode
+      const root=document.documentElement; function setTheme(mode){ if(mode==='dark'){ root.classList.add('dark'); } else { root.classList.remove('dark'); } localStorage.setItem('theme', mode); document.getElementById('iconSun')?.classList.toggle('hidden', mode!=='light'); document.getElementById('iconMoon')?.classList.toggle('hidden', mode!=='dark'); }
+      (function(){ const saved=localStorage.getItem('theme'); const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; setTheme(saved ?? (prefersDark?'dark':'light')); })();
+      document.getElementById('themeToggle').addEventListener('click', ()=>{ const isDark = root.classList.contains('dark'); setTheme(isDark?'light':'dark'); });
+      const draw3El = document.getElementById('draw3');
+      const autoEl = document.getElementById('auto');
+      const stockEl = document.getElementById('stock');
+      const wasteEl = document.getElementById('waste');
+      const tabEl   = document.getElementById('tableau');
+      const fEls = { S: document.getElementById('fS'), H: document.getElementById('fH'), D: document.getElementById('fD'), C: document.getElementById('fC') };
+
+      const SUITS = ['S','H','D','C'];
+      const SUIT_HTML = { S:'&spades;', H:'&hearts;', D:'&diams;', C:'&clubs;' };
+      const IS_RED = s => (s==='H'||s==='D');
+      const NAME = v => v===1?'A':v===11?'J':v===12?'Q':v===13?'K':String(v);
+      const uid = () => 'c'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+
+      let stock=[], waste=[], foundations={S:[],H:[],D:[],C:[]}, piles=[[],[],[],[],[],[],[]];
+      let selected=null, history=[], drawThree=false;
+
+      draw3El.addEventListener('change', e=> drawThree = !!e.target.checked);
+      document.getElementById('deal').addEventListener('click', deal);
+      document.getElementById('undo').addEventListener('click', undo);
+      autoEl.addEventListener('click', autoMove);
+      stockEl.addEventListener('click', draw);
+
+      function makeDeck(){ const d=[]; for(const s of SUITS){ for(let v=1; v<=13; v++){ d.push({id:uid(), s, v, up:false}); } } for(let i=d.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; } return d; }
+      function canPlaceOnTableau(card, target){ if(target.length===0) return card.v===13; const top=target[target.length-1]; return top.up && IS_RED(top.s)!==IS_RED(card.s) && card.v===top.v-1; }
+      function canPlaceOnFoundation(card){ const f=foundations[card.s]; if(f.length===0) return card.v===1; const top=f[f.length-1]; return card.v===top.v+1; }
+      function snapshot(){ history.push(JSON.stringify({stock,waste,foundations,piles,selected:null})); if(history.length>150) history.shift(); }
+      function undo(){ const prev=history.pop(); if(!prev) return; const st=JSON.parse(prev); stock=st.stock; waste=st.waste; foundations=st.foundations; piles=st.piles; selected=null; render(); }
+
+      function deal(){ const deck=makeDeck(); stock=[]; waste=[]; foundations={S:[],H:[],D:[],C:[]}; piles=[[],[],[],[],[],[],[]]; selected=null; history=[];
+        for(let c=0;c<7;c++){ for(let r=0;r<=c;r++){ const card=deck.pop(); card.up=(r===c); piles[c].push(card); } }
+        stock.push(...deck); render(); }
+
+      function draw(){ snapshot(); if(stock.length===0){ stock = waste.reverse().map(c=>({ ...c, up:false })); waste=[]; return render(); }
+        const n = drawThree ? Math.min(3, stock.length) : 1; const drawn=[]; for(let i=0;i<n;i++){ const c=stock.pop(); c.up=true; drawn.push(c); } waste.push(...drawn); render(); }
+
+      function revealTop(col){ const top=col[col.length-1]; if(top && !top.up) top.up=true; }
+
+      function cardEl(card, fixed=false){ const el=document.createElement('div'); el.className='card border-ink-300 dark:border-ink-800 '+(card.up?'':'down');
+        if(fixed) el.style.position = 'static';
+        if(card.up){
+          const color = IS_RED(card.s)? '#ef4444' : '#0f172a';
+          el.style.color = color;
+          const tl = document.createElement('div'); tl.style.position='absolute'; tl.style.top='6px'; tl.style.left='6px'; tl.style.fontSize='12px'; tl.style.color=color; tl.textContent = NAME(card.v)+' '+decodeHTMLEntity(SUIT_HTML[card.s]);
+          const br = document.createElement('div'); br.style.position='absolute'; br.style.bottom='6px'; br.style.right='6px'; br.style.transform='rotate(180deg)'; br.style.fontSize='12px'; br.style.color=color; br.textContent = NAME(card.v)+' '+decodeHTMLEntity(SUIT_HTML[card.s]);
+          const center = document.createElement('div'); center.style.color=color; center.textContent = NAME(card.v)+' '+decodeHTMLEntity(SUIT_HTML[card.s]);
+          el.appendChild(tl); el.appendChild(center); el.appendChild(br);
+        }
+        el.addEventListener('click', e=>{ e.stopPropagation(); onCardClick(card); });
+        el.addEventListener('dblclick', e=>{ e.stopPropagation(); onCardDbl(card); });
+        return el;
+      }
+
+      function decodeHTMLEntity(str){ const div=document.createElement('div'); div.innerHTML=str; return div.textContent; }
+
+      function render(){
+        // waste
+        wasteEl.innerHTML=''; if(waste.length){ wasteEl.appendChild(cardEl(waste[waste.length-1], true)); }
+        // foundations
+        for(const s of SUITS){ const f=foundations[s]; const host=fEls[s]; host.innerHTML=''; if(f.length){ host.appendChild(cardEl(f[f.length-1], true)); } }
+        // tableau
+        tabEl.innerHTML='';
+        for(let i=0;i<7;i++){
+          const host=document.createElement('div'); host.className='col'; host.dataset.col=String(i);
+          const arr=piles[i];
+          if(arr.length===0){ const slot=document.createElement('div'); slot.className='slot border-ink-300 dark:border-ink-800'; host.appendChild(slot); }
+          let y=0; for(let j=0;j<arr.length;j++){ const c=arr[j]; const el=cardEl(c); el.style.top=y+'px'; y+= c.up?28:14; host.appendChild(el); }
+          tabEl.appendChild(host);
+        }
+        highlight();
+      }
+
+      function onCardClick(card){
+        if(!selected){
+          // tableau selection
+          for(let p=0;p<7;p++){ const k=piles[p].indexOf(card); if(k>=0){ if(!card.up) return; selected={type:'tableau', col:p, index:k}; return highlight(); } }
+          // waste selection (top only)
+          if(waste.length && waste[waste.length-1]===card){ selected={type:'waste', index:waste.length-1}; return highlight(); }
+          return;
+        }
+        // try drop onto tableau by clicking card (its column)
+        for(let p=0;p<7;p++){ const k=piles[p].indexOf(card); if(k>=0){ const target=piles[p]; const moving=getMoving(); if(moving.length===0) return; const head=moving[0]; if(canPlaceOnTableau(head,target)){ snapshot(); applyToTableau(target); selected=null; render(); } return; } }
+      }
+
+      function onCardDbl(card){
+        // auto to foundation if top of its source
+        const loc = locate(card);
+        if(!loc) return;
+        if(loc.type==='tableau' && loc.index !== piles[loc.col].length-1) return;
+        if(loc.type==='waste' && waste[waste.length-1]!==card) return;
+        if(!canPlaceOnFoundation(card)) return;
+        snapshot();
+        if(loc.type==='tableau'){ piles[loc.col].pop(); foundations[card.s].push(card); revealTop(piles[loc.col]); }
+        else { foundations[card.s].push(waste.pop()); }
+        // Clear any previous selection to avoid stale state after auto-move
+        selected = null;
+        render();
+      }
+
+      function locate(card){ for(let p=0;p<7;p++){ const k=piles[p].indexOf(card); if(k>=0) return {type:'tableau', col:p, index:k}; } if(waste.length && waste[waste.length-1]===card) return {type:'waste', index:waste.length-1}; return null; }
+      function getMoving(){ if(!selected) return []; if(selected.type==='waste') return [waste[waste.length-1]]; return piles[selected.col].slice(selected.index); }
+      function applyToTableau(target){ if(selected.type==='waste'){ target.push(waste.pop()); } else { const src=piles[selected.col]; const cut=src.splice(selected.index); target.push(...cut); revealTop(src); } }
+      function highlight(){ document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel')); if(!selected) return; if(selected.type==='waste'){ wasteEl.lastElementChild && wasteEl.lastElementChild.classList.add('sel'); } else { const col=tabEl.querySelector('[data-col="'+selected.col+'"]'); if(!col) return; const cards=[...col.querySelectorAll('.card')]; const idx=selected.index; if(cards[idx]) cards[idx].classList.add('sel'); } }
+
+      // click empty slot to drop
+      tabEl.addEventListener('click', e=>{ if(!selected) return; const slot=e.target.closest('.slot'); if(!slot) return; const host=e.target.closest('.col'); if(!host) return; const col=+host.dataset.col; const target=piles[col]; const moving=getMoving(); if(moving.length===0) return; const head=moving[0]; if(canPlaceOnTableau(head,target)){ snapshot(); applyToTableau(target); selected=null; render(); } });
+
+      // click foundation area to drop a single card there
+      for(const s of SUITS){ fEls[s].addEventListener('click', ()=>{ if(!selected) return; const moving=getMoving(); if(moving.length!==1) return; const head=moving[0]; if(head.s!==s || !canPlaceOnFoundation(head)) return; snapshot(); if(selected.type==='waste'){ foundations[s].push(waste.pop()); } else { const src=piles[selected.col]; src.splice(selected.index); foundations[s].push(head); revealTop(src); } selected=null; render(); }); }
+
+      function autoMove(){ let moved=false; function tick(){ moved=false; if(waste.length){ const c=waste[waste.length-1]; if(canPlaceOnFoundation(c)){ snapshot(); foundations[c.s].push(waste.pop()); moved=true; } }
+          for(let p=0;p<7;p++){ const col=piles[p]; const c=col[col.length-1]; if(c && c.up && canPlaceOnFoundation(c)){ snapshot(); foundations[c.s].push(col.pop()); revealTop(col); moved=true; } }
+          render(); if(moved) setTimeout(tick,120); }
+        tick(); }
+
+      deal();
+    </script>
+  </body>
+</html>

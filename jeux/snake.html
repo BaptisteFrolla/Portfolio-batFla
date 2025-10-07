@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snake</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{ink:{50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1f2937',900:'#0f172a',950:'#0b1220'},brand:{DEFAULT:'#38bdf8',600:'#0ea5e9'}}}}}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style> html{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,sans-serif} </style>
+  </head>
+  <body class="antialiased min-h-screen bg-ink-100 text-ink-900 dark:bg-ink-950 dark:text-ink-100">
+    <header class="sticky top-0 z-40 backdrop-blur bg-ink-100/80 border-b border-ink-300 dark:bg-ink-950/70 dark:border-ink-800">
+      <div class="max-w-5xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between">
+        <a href="index.html" class="text-sm text-ink-600 dark:text-ink-300 hover:text-brand">← Tous les jeux</a>
+        <button id="themeToggle" class="p-2 rounded-lg border border-ink-300 dark:border-ink-800/80 hover:border-brand" aria-label="Thème">
+          <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.8 1.42-1.42zm10.48 0l1.79-1.8 1.41 1.41-1.8 1.79-1.4-1.4zM12 4h0V1h0v3zM4 12H1v0h3v0zm19 0h-3v0h3v0zM6.76 19.16l-1.42 1.42-1.79-1.8 1.41-1.41 1.8 1.79zM20.24 19.16l-1.8-1.79 1.41-1.41 1.79 1.8-1.4 1.4zM12 23v-3h0v3h0zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+          <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13a9 9 0 11-10.63-10.6 7 7 0 1010.63 10.6z"/></svg>
+        </button>
+      </div>
+    </header>
+    <main class="max-w-5xl mx-auto px-4 md:px-6 py-10">
+      <h1 class="text-2xl md:text-3xl font-extrabold">Snake</h1>
+      <div class="mt-6 grid md:grid-cols-[minmax(320px,380px)_1fr] gap-8 items-start">
+        <div>
+          <canvas id="c" width="380" height="380" class="rounded-xl border border-ink-300 dark:border-ink-800 bg-ink-50 dark:bg-ink-900"></canvas>
+          <div class="mt-3 flex items-center justify-between text-sm">
+            <div>Score: <span id="score">0</span></div>
+            <div class="flex gap-2">
+              <button id="start" class="px-3 py-1.5 rounded-lg border border-ink-200 dark:border-ink-800 hover:border-brand">Démarrer</button>
+              <button id="reset" class="px-3 py-1.5 rounded-lg border border-ink-200 dark:border-ink-800 hover:border-brand">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="text-sm text-ink-600 dark:text-ink-300">
+          <p class="font-semibold">Modes</p>
+          <div class="mt-2 grid grid-cols-2 gap-3">
+            <label class="flex items-center justify-between gap-2">Couleur serpent <input id="snake-color" type="color" value="#38bdf8" class="w-20 h-8 rounded border border-ink-300 dark:border-ink-800 bg-transparent"></label>
+            <label class="flex items-center justify-between gap-2">Emoji nourriture <input id="food-emoji" type="text" value="🍎" maxlength="2" class="px-2 py-1 rounded border border-ink-300 dark:border-ink-800 bg-ink-50 dark:bg-ink-900 w-20"></label>
+            <label class="flex items-center justify-between gap-2">Taille grille <input id="grid-cells" type="range" min="10" max="40" value="24"></label>
+            <label class="flex items-center justify-between gap-2">Vitesse (ms) <input id="speed" type="range" min="50" max="200" value="100"></label>
+            <label class="flex items-center justify-between gap-2">Nbre nourritures <input id="food-count" type="number" min="1" max="5" value="1" class="w-16 px-2 py-1 rounded border border-ink-300 dark:border-ink-800 bg-ink-50 dark:bg-ink-900"></label>
+          </div>
+          <p class="mt-3">Flèches du clavier. Le serpent traverse les bords. Collision avec soi-même = fin.</p>
+        </div>
+      </div>
+    </main>
+    <script>
+      const root=document.documentElement;function setTheme(m){if(m==='dark'){root.classList.add('dark');}else{root.classList.remove('dark');}localStorage.setItem('theme',m);document.getElementById('iconSun').classList.toggle('hidden',m!=='light');document.getElementById('iconMoon').classList.toggle('hidden',m!=='dark');}
+      (function(){const saved=localStorage.getItem('theme');const prefersDark=matchMedia('(prefers-color-scheme: dark)').matches;setTheme(saved??(prefersDark?'dark':'light'));})();
+      document.getElementById('themeToggle').addEventListener('click',()=>{setTheme(root.classList.contains('dark')?'light':'dark')});
+
+      const c=document.getElementById('c'); const ctx=c.getContext('2d'); const scoreEl=document.getElementById('score'); const start=document.getElementById('start'); const reset=document.getElementById('reset');
+      const colorInp=document.getElementById('snake-color'); const emojiInp=document.getElementById('food-emoji'); const cellsInp=document.getElementById('grid-cells'); const speedInp=document.getElementById('speed'); const foodCountInp=document.getElementById('food-count');
+      let cellSize=16; let cells=24; let snake,dir,foods=[],score,loop;
+      function resize(){ cells = Number(cellsInp.value); cellSize = Math.floor(c.width / cells); }
+      function randCell(){ return {x:Math.floor(Math.random()*cells), y:Math.floor(Math.random()*cells)} }
+      function newFoods(n){ foods=[]; for(let i=0;i<n;i++){ let f; do{ f=randCell(); } while(snake?.some(s=>s.x===f.x&&s.y===f.y)); foods.push(f); } }
+      function resetGame(){ resize(); snake=[{x:Math.floor(cells/2),y:Math.floor(cells/2)}]; dir={x:1,y:0}; score=0; scoreEl.textContent=score; newFoods(Number(foodCountInp.value)); draw(); }
+      function step(){ const head={x:(snake[0].x+dir.x+cells)%cells,y:(snake[0].y+dir.y+cells)%cells}; if(snake.some(s=>s.x===head.x&&s.y===head.y)){ stop(); return; } snake.unshift(head);
+        const hitIndex = foods.findIndex(f=>f.x===head.x&&f.y===head.y); if(hitIndex>=0){ score++; scoreEl.textContent=score; foods.splice(hitIndex,1); while(foods.length<Number(foodCountInp.value)) foods.push(randCell()); } else { snake.pop(); }
+        draw(); }
+      function draw(){ const bg=getComputedStyle(document.body).backgroundColor || '#0b1220'; ctx.fillStyle=bg; ctx.fillRect(0,0,c.width,c.height); ctx.fillStyle=colorInp.value; snake.forEach(s=>ctx.fillRect(s.x*cellSize,s.y*cellSize,cellSize-1,cellSize-1)); ctx.fillStyle='#0000'; ctx.font=`${Math.max(10,cellSize-2)}px system-ui,emoji`; ctx.textAlign='center'; ctx.textBaseline='middle'; foods.forEach(f=>ctx.fillText(emojiInp.value || '🍎',(f.x*cellSize)+cellSize/2,(f.y*cellSize)+cellSize/2)); }
+      function startLoop(){ if(loop) return; loop=setInterval(step, Number(speedInp.value)); }
+      function stop(){ clearInterval(loop); loop=null; }
+      addEventListener('keydown',e=>{ if(e.key==='ArrowUp'&&dir.y!==1) dir={x:0,y:-1}; else if(e.key==='ArrowDown'&&dir.y!==-1) dir={x:0,y:1}; else if(e.key==='ArrowLeft'&&dir.x!==1) dir={x:-1,y:0}; else if(e.key==='ArrowRight'&&dir.x!==-1) dir={x:1,y:0}; });
+      start.addEventListener('click',startLoop); reset.addEventListener('click',()=>{ stop(); resetGame(); });
+      ;[colorInp,emojiInp,cellsInp,speedInp,foodCountInp].forEach(el=> el.addEventListener('input', ()=>{ if(loop){ clearInterval(loop); loop=null; } resetGame(); }));
+      resetGame();
+    </script>
+  </body>
+</html>
